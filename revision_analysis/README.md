@@ -56,6 +56,7 @@ Packages: dplyr, splines, ggplot2, sandwich, lmtest, SYNCSA.
 | Minimum visits | Section E of script 04 repeats the main model with participants needing at least 1, more than 10, or more than 30 (main analysis) qualifying visits (`min_visits_sensitivity.csv`); needs `comm_all` from 00b. |
 | Reviewer: diversity-only model | Script 03 adds `M_diversity_only` (Internal ~ Rao, no controls) to the model comparison and coefficient csv files. |
 | Appendix tables B and C | Script 04 (section D) writes full M0 to M3 tables for the 50- and 150-day subsamples (`coverage_models_coefficients.csv`, `coverage_models_fit.csv`). |
+| Dahlke et al. (2025): retrieval by outlet type | Script 06 reports, for the visits of the analysis participants, domains / visits by outlet type that are in the scraping list, in the content database and classified political (`scraping_coverage_by_outlet_type.csv`). Needs the CLEANED url list (path placeholder) and a connection to the tracking server. |
 | Forking paths | The three "samples" become coverage restrictions in an appendix-style table (`coverage_restrictions.csv`) instead of choosing the best-performing sample. |
 
 ## Things in the existing code worth checking
@@ -81,6 +82,7 @@ run_logged("revision_analysis/01_prepare_data.R")
 run_logged("revision_analysis/03_main_models.R")
 run_logged("revision_analysis/04_wave_and_robustness.R")
 run_logged("revision_analysis/05_descriptives_and_figures.R")   # Table 2, Figure 1
+run_logged("revision_analysis/06_scraping_coverage.R")           # scraping coverage by outlet type (appendix table)
 ```
 The csv tables the scripts write (model comparison, coefficients of all models, contrasts, robustness) are in the same
 output folder. No data set is saved. Check the files before sharing them.
