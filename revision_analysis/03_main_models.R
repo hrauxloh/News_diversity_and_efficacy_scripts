@@ -5,20 +5,11 @@
 #   M2  + quadratic diversity    (direct test of the inverted-U implied by the theory)
 #   M3  + natural cubic spline   (flexible check; read from the fitted curve, NOT coefficients)
 # Responds to reviewer comments (1), (10) and (12).
-# Run 01_prepare_data.R first.
+# Input: the replication table only (see helpers.R, load_replication_data()).
 
 source(file.path(if (exists("RA_DIR")) RA_DIR else "revision_analysis", "helpers.R"))
-stopifnot(exists("analysis_data"))
-# Recode gender only if it is still the original numeric code (1/2/3). Script 01 already
-# recodes it; running this on an already recoded factor would turn everyone into "not female".
-if (!(is.factor(analysis_data$gender) && all(c("not female", "female") %in% levels(analysis_data$gender)))) {
-  analysis_data$gender <- factor(
-    ifelse(is.na(analysis_data$gender), NA_character_,
-           ifelse(analysis_data$gender == 2, "female", "not female")),
-    levels = c("not female", "female"))
-}
-table(analysis_data$gender)
-d <- analysis_data
+d <- load_replication_data()    # the only input: the replication table (main sample: more than 30 valid visits)
+table(d$gender)
 
 SPLINE_DF <- 4   # df = 4 puts knots at the 25th/50th/75th percentiles (as in the original models)
 CONTROLS  <- "age_z + gender + edu_z + log_unique_days + offline_z + offline_missing + wave"   # wave = dummy for efficacy survey wave (W4 vs W1)
@@ -107,13 +98,13 @@ p <- ggplot(curves, aes(pct, fit, colour = model_lab)) +
   geom_line(data = lin, aes(linewidth = model_lab)) +
   geom_rug(data = d, aes(x = 100 * ecdf(rao_z)(rao_z)), inherit.aes = FALSE,
            sides = "b", alpha = .15) +
-  scale_colour_manual(values = cols, name = NULL) +
+  scale_colour_manual(values = cols, breaks = names(cols), name = NULL) +
   scale_linewidth_manual(values = lwd, guide = "none") +
   labs(x = "Percentile of news-diet diversity (Rao)",
        y = "Predicted internal efficacy (0-20)",
-       caption = paste0("Controls held at their means / modal category. Band = 95% CI (HC3) for the linear model. ",
+       caption = paste0("Controls held at their means / modal category. Band = 95% CI (HC3) for the linear model.\n",
                         "Quadratic and spline shown for comparison; neither fits significantly better.")) +
-  theme_minimal() + theme(legend.position = "bottom")
+  theme_minimal() + theme(legend.position = "bottom", plot.caption = element_text(hjust = 0))
 ggsave(file.path(OUT_DIR, "fitted_curves.png"), p, width = 8, height = 5, dpi = 300)
 
 # --- Pre-specified contrasts (estimand) -----------------------------------

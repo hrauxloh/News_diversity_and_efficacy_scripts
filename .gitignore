@@ -11,3 +11,4 @@ revision_analysis/output/
 .Rhistory
 .Renviron
 .env
+replication_data.csv

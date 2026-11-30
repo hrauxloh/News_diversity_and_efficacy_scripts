@@ -52,4 +52,4 @@ cors <- cor(analysis_data[, c("FunRao", "shannon", "simpson", "n_outlets",
                               "rao_type", "rao_ideol", "n_visits")],
             use = "pairwise.complete.obs")
 print(round(cors, 2))
-write.csv(round(cors, 3), file.path(OUT_DIR, "correlations_diversity_measures.csv"))
+if (!exists("SKIP_OUTPUT", inherits = FALSE)) write.csv(round(cors, 3), file.path(OUT_DIR, "correlations_diversity_measures.csv"))   # SKIP_OUTPUT is set by 08_export_replication_table.R

@@ -106,3 +106,42 @@ focal_term <- function(model, term, label = term) {
              upr = ct[term, 1] + qt(.975, model$df.residual) * ct[term, 2],
              adj_r2 = summary(model)$adj.r.squared, row.names = NULL)
 }
+
+# ---- Replication table ------------------------------------------------------------------------
+# Scripts 03 to 05 use ONE input only: the replication table (one row per participant), made by
+# 08_export_replication_table.R and shared with the replication materials. Set its location with
+# the environment variable REPLICATION_DATA (default: replication_data.csv in the working directory).
+REPLICATION_COLUMNS <- c("id", "wave", "Internal", "poleffic2", "poleffic4", "age", "gender", "edu",
+                         "unique_days", "offline_freq", "offline_missing", "social_freq", "socialmedia_freq",
+                         "FunRao", "rao_type", "rao_ideol", "shannon", "simpson", "n_visits", "n_outlets")
+
+# Reads the table, keeps participants with MORE than `min_visits` qualifying visits (main analysis: 30)
+# and builds the derived variables that the models use. Standardised variables are z-scored within the
+# kept sample, as in the original analysis.
+load_replication_data <- function(path = Sys.getenv("REPLICATION_DATA", "replication_data.csv"),
+                                  min_visits = 30) {
+  if (!file.exists(path)) stop("Replication table not found: ", path,
+                               ". Set REPLICATION_DATA to its location.")
+  d <- utils::read.csv(path, stringsAsFactors = FALSE)
+  miss <- setdiff(REPLICATION_COLUMNS, names(d))
+  if (length(miss)) stop("The replication table lacks: ", paste(miss, collapse = ", "))
+  d <- d[d$n_visits > min_visits, , drop = FALSE]
+  d$wave   <- factor(d$wave, levels = c("W1", "W4"))
+  d$gender <- factor(d$gender, levels = c("not female", "female"))
+  d$log_unique_days <- log(d$unique_days)
+  d$rao_z         <- zs(d$FunRao)
+  d$age_z         <- zs(d$age)
+  d$edu_z         <- zs(d$edu)
+  d$offline_z     <- zs(d$offline_freq)
+  d$social_z      <- zs(d$social_freq)
+  d$socialmedia_z <- zs(d$socialmedia_freq)
+  d$shannon_z     <- zs(d$shannon)
+  d$simpson_z     <- zs(d$simpson)
+  d$outlets_z     <- zs(log(d$n_outlets))
+  d$log_visits    <- log(d$n_visits)
+  d$log_visits_z  <- zs(d$log_visits)
+  d$rao_type_z    <- zs(d$rao_type)
+  d$rao_ideol_z   <- zs(d$rao_ideol)
+  rownames(d) <- NULL
+  d
+}

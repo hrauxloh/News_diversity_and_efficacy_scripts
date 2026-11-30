@@ -1,0 +1,21 @@
+variable,description,values
+id,Hashed participant id (SHA-256 of a private salt and the tracking id); the only id in the table,text
+wave,Survey wave in which internal efficacy was measured,W1 or W4
+Internal,Internal political efficacy (poleffic2 + poleffic4),0 to 20
+poleffic2,Efficacy item: trust in own abilities to participate in politics (recoded),0 to 10
+poleffic4,Efficacy item: capable of taking an active role in a political group (recoded),0 to 10
+age,Age in years at the time of the efficacy survey,years
+gender,Gender (other responses are in the not female category),female or not female
+edu,Education (ordinal; higher = higher attainment),integer
+unique_days,Number of days with tracked activity,days
+offline_freq,Offline news use: summed frequency across offline sources (0 where no answer),number
+offline_missing,No answer to any offline media item (offline_freq is then 0),0 or 1
+social_freq,Frequency of interpersonal political talk (used in robustness check),number
+socialmedia_freq,Frequency of social media use (used in robustness check),number
+FunRao,Rao's quadratic entropy of the political news diet (visits of at least 3 seconds),0 to 1
+rao_type,Rao's quadratic entropy using outlet type only,0 to 1
+rao_ideol,Rao's quadratic entropy using ideological orientation only,0 to 1
+shannon,Shannon entropy of the outlet shares,number
+simpson,Gini-Simpson index of the outlet shares,0 to 1
+n_visits,Number of qualifying political news visits (the main sample has more than 30),count
+n_outlets,Number of distinct outlets visited,count
