@@ -18,7 +18,10 @@
 # repository; the cleaned file is saved wherever you set OUT_FILE.
 
 library(dplyr)
-source("C:/Users/rauxloha/poltrack2/Diversity_Paper/preprocessing/SQL_query_function.R")
+# Your own helper that sends an SQL query over `con_survey`. Either define it in the session first or
+# point SQL_FUNCTION_FILE to the file that defines it (the path is a placeholder).
+SQL_FUNCTION_FILE <- "<PATH/TO/SQL_query_function.R>"
+if (!exists("SQL_query_function")) source(SQL_FUNCTION_FILE)
 ZERO_AS_MISSING <- TRUE    # TRUE: invalid 0 -> NA (7 values seen in wave 1). FALSE: 0 -> lowest category.
 OUT_FILE <- "survey_data_v2.Rds"   # choose a path OUTSIDE the git repository
 

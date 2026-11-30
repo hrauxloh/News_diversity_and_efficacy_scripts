@@ -6,6 +6,7 @@
 #   Figure S: distribution of the Rao score      -> output/fig_rao_distribution.png
 #   Table 2 : by Rao quartile                    -> output/table2_by_quartile.csv
 #   Figure 4: news types in the diversity matrix  -> output/fig_news_type_distribution.png (+ csv)
+#   Devices : desktop only / mobile only / both   -> output/device_supply.csv (counts and shares only)
 
 source(file.path(if (exists("RA_DIR")) RA_DIR else "revision_analysis", "helpers.R"))
 stopifnot(exists("analysis_data"), all(c("n_visits", "n_outlets") %in% names(analysis_data)))
@@ -86,4 +87,25 @@ if (exists("comm_all") && exists("domain_attributes")) {
 } else {
   message("Skipping Figure 4: comm_all and domain_attributes are not in the session (run 00b_get_tracking_data.R).")
 }
+# ---- Device types supplied (desktop only / mobile only / both) --------------------------------
+# (a) all tracked visits of the analysis sample (from device_modes, made by 00b); (b) only the political news
+# visits used in the diversity score (from tracking_data_0). Only counts and percentages are written.
+device_share <- function(df, label) {
+  df <- df[df$psid_tracking %in% d$psid_tracking & !is.na(df$mode), ]
+  if (!nrow(df)) { message("Device types (", label, "): no rows for the analysis sample."); return(NULL) }
+  by_p <- tapply(as.character(df$mode), df$psid_tracking, function(x) paste(sort(unique(x)), collapse = " + "))
+  tab <- table(by_p)
+  out <- data.frame(basis = label, devices = names(tab), n = as.integer(tab),
+                    pct = round(100 * as.numeric(prop.table(tab)), 1), n_participants = length(by_p))
+  print(out, row.names = FALSE); out
+}
+if (!exists("device_modes", inherits = FALSE) && exists("TRACKING_OUT_DIR") &&
+    file.exists(file.path(TRACKING_OUT_DIR, "device_modes.rds")))
+  device_modes <- readRDS(file.path(TRACKING_OUT_DIR, "device_modes.rds"))
+dev_out <- rbind(
+  if (exists("device_modes", inherits = FALSE) && !is.null(device_modes)) device_share(device_modes, "all tracked visits"),
+  if (exists("tracking_data_0", inherits = FALSE)) device_share(tracking_data_0, "political news visits (>= 3 s)"))
+if (!is.null(dev_out)) write.csv(dev_out, file.path(OUT_DIR, "device_supply.csv"), row.names = FALSE) else
+  message("Skipping device types: run 00b_get_tracking_data.R first.")
+
 message("Saved Table 2 and the figures to ", OUT_DIR)

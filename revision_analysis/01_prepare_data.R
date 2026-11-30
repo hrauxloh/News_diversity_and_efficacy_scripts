@@ -1,16 +1,15 @@
 # 01_prepare_data.R -------------------------------------------------------
 # Reads the re-imported survey (survey_data_v2.Rds, made by 00_import_clean_survey.R),
 # joins it to the tracking data and Rao scores, and builds `analysis_data`.
-# It REPLACES the survey part of Full_pipeline_diversity_github.R, so run that pipeline
-# only up to the point where `rao_scores_df` has been created (about line 102).
+# It replaces the survey part of the original pipeline (Full_pipeline_diversity_github.R).
 # Run from the repository root.
 #
 # The Rao score is calculated here with our own implementation (rao_own.R), which does not need
 # the SYNCSA package, and is checked against the package scores if `rao_scores_df` exists.
 #
 # Needed in the R session before running:
-#   comm and traits_mat   (participant x outlet visit counts and dummy-coded outlet traits), or
-#                         tracking_data_0 and domain_attributes, from which they are built
+#   comm_all and traits_mat (participant x outlet visit counts and dummy-coded outlet traits, made by
+#                         00b_get_tracking_data.R), or tracking_data_0 and domain_attributes, from which they are built
 #   total_tracking_activity_0_total_june2025    (psid_tracking, unique_days, first_day, last_day, ...)
 #   mapping_consolidated                        (survey id <-> tracking id), or the file
 #                                               mapping_consolidated.rds in the working directory
