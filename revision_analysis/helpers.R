@@ -10,7 +10,7 @@ suppressPackageStartupMessages({
 })
 
 if (!exists("RA_DIR")) RA_DIR <- "revision_analysis"   # run scripts from the repo root
-OUT_DIR <- file.path(RA_DIR, "output")
+OUT_DIR <- Sys.getenv("OUTPUT_DIR", file.path(RA_DIR, "output"))   # OUTPUT_DIR overrides (used by the replication package)
 dir.create(OUT_DIR, showWarnings = FALSE, recursive = TRUE)
 
 # z-score returning a plain numeric vector

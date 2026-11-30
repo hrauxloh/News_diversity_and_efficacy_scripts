@@ -12,3 +12,5 @@ revision_analysis/output/
 .Renviron
 .env
 replication_data.csv
+replication_package/
+replication_package.zip
