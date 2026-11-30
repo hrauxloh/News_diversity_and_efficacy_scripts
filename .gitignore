@@ -1,1 +1,13 @@
 revision_analysis/output/
+
+# never commit data or participant-level files
+*.rds
+*.Rds
+*.RData
+*.rda
+*.duckdb
+*.sqlite
+*.log
+.Rhistory
+.Renviron
+.env

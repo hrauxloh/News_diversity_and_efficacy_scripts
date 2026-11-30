@@ -27,7 +27,7 @@ DB_NAME <- "<DATABASE_NAME>"            # e.g. the tracking database
 DB_HOST <- "<SERVER_HOST_OR_IP>"
 DB_PORT <- 5432                         # <PORT> if different
 DB_USER <- "<READ_ONLY_USER>"
-DB_PWD  <- Sys.getenv("<NAME_OF_PASSWORD_ENV_VARIABLE>")   # e.g. Sys.getenv("poltrack_pwd")
+DB_PWD  <- Sys.getenv("<NAME_OF_PASSWORD_ENV_VARIABLE>")   # name of the environment variable that holds the password
 
 # PLACEHOLDERS: local files (keep them OUTSIDE the repository) ------------------
 DOMAINS_FILE            <- "<PATH/TO/GONDv3_domains.rds>"                 # data frame with a column `domain`

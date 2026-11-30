@@ -14,18 +14,18 @@ library(tidyr)
 # #Step 1
 # #Collecting all domain, deeplink, political views, over 2 seconds = tracking_step_1
 # ## Connecting to database ----
-# total_tracking_activity_0_total_june2025 <- read_csv("C:/Users/rauxloha/poltrack2/Paper_div/Preprocessing/Diversity_paper_preprocessing/total_tracking_activity_0_total_june2025.csv", 
+# total_tracking_activity_0_total_june2025 <- read_csv("total_tracking_activity_0_total_june2025.csv",
 #                                                      col_types = cols(panelist_id = col_character()))
 # colnames(total_tracking_activity_0_total_june2025)[1] <- "psid_tracking"
 # 
 # 
-# domains <- readRDS("C:/Users/rauxloha/Downloads/GONDv3_domains.rds")
+# domains <- readRDS("GONDv3_domains.rds")
 # con_tracking <- dbConnect(RPostgres::Postgres(), 
-#                           dbname = 'poltrack', 
-#                           host = '134.102.58.175', 
+#                           dbname = '<DB_NAME>', 
+#                           host = '<DB_HOST>', 
 #                           port = 5432, 
-#                           user = 'poltrack_read',
-#                           password = Sys.getenv("poltrack_pwd"))
+#                           user = '<DB_USER>',
+#                           password = Sys.getenv("<PASSWORD_ENV_VARIABLE>"))
 # dbListTables(con_tracking)
 # 
 # domains <- paste0("'", trimws(domains$domain), "'", collapse = ",")
@@ -68,7 +68,7 @@ library(tidyr)
 #Calculating Rao ----
 
 ##Loading domain attributes ----
-domain_attributes <- read_csv("C:/Users/rauxloha/poltrack2/Paper_div/Preprocessing/Diversity_paper_preprocessing/domain_attributes_0_june2025.csv")
+domain_attributes <- read_csv("domain_attributes_0_june2025.csv")
 
 domain_attributes <- domain_attributes %>%
   filter(!(domain == "yahoo.com" & news_type == "portal"))
@@ -101,7 +101,7 @@ colnames(rao_scores_df)[2] <- "FunRao"
 # Survey data ----
 #Step 1
 #loading in survey data
-survey_filtered <- readRDS("C:/Users/rauxloha/poltrack2/Fresh_start_diversity_scripts/Fresh Start Diversity Scripts/survey_data.Rds")
+survey_filtered <- readRDS("survey_data.Rds")
 survey_data <- survey_filtered
 colnames(survey_data)[1] <- "psid_survey"
 psid_to_remove <- c(
@@ -122,7 +122,7 @@ survey_data = survey_data %>%
   mutate(psid_survey = str_remove_all(psid_survey, ",00"))
 
 # Combining Tracking & Survey ----
-mapping_consolidated <- readRDS("C:/Users/rauxloha/poltrack2/mapping_consolidated.rds")
+mapping_consolidated <- readRDS("mapping_consolidated.rds")
 survey_data_mapped <- survey_data %>% left_join(mapping_consolidated,
                                  by= "psid_survey")
 

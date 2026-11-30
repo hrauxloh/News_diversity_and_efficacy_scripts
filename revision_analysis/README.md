@@ -1,12 +1,44 @@
-# Revision analysis (proposed restructure)
+# Revision analysis
 
-Proposed re-analysis responding to the reviewer comments on the manuscript
-"The more news sources, the better for democracy?". It **adds** a folder; the
-original scripts are unchanged.
+Re-analysis for the revision of the manuscript "The more news sources, the better for democracy?".
+This folder is the current pipeline. The scripts in the repository root (`Full_pipeline_diversity_github.R`,
+`Model_generation.R`, `Model_comparisons.R`) are the original analysis and are kept for reference only.
 
-> **Status: written but not yet run.** The scripts were drafted without access to the
-> data or to an R installation, so they have not been executed. Expect small
-> errors on first run (column names, object names). Please run and fix before use.
+> No data, participant-level output or access details are stored in this repository. Server names, user names,
+> passwords and file paths are placeholders in `<ANGLE BRACKETS>`. Fill them in locally and do not commit them.
+> Outputs go to `revision_analysis/output/` (git-ignored). Check them before sharing.
+
+## Run order
+Run from the repository root. Each script lists what it needs in its first lines.
+
+| Step | Script | What it does | Needs |
+|---|---|---|---|
+| 0 | `00_import_clean_survey.R` | Re-imports and cleans the survey, saves `survey_data_v2.Rds` outside the repository | `con_survey`, your `SQL_query_function` |
+| 1 | `00b_get_tracking_data.R` | Downloads the qualifying visits (at least 3 active seconds), builds the participant x outlet matrix and traits, saves them outside the repository | database access (placeholders), domain list, domain attributes |
+| 2 | `01_prepare_data.R` | Rao scores (own implementation, `rao_own.R`), joins survey and tracking data, builds `analysis_data` | steps 0 and 1, `total_tracking_activity_0_total_june2025`, `mapping_consolidated` |
+| 3 | `02_alt_diversity_measures.R` | Shannon, Gini-Simpson, outlet count, news-type-only and ideology-only Rao, correlations | `analysis_data` |
+| 4 | `03_main_models.R` | Models M0 to M3 and the diversity-only model, nested tests, contrasts, fitted curves | `analysis_data` |
+| 5 | `04_wave_and_robustness.R` | Wave checks, extra controls, alternative measures, coverage restrictions, minimum-visits sensitivity | `analysis_data`, `comm_all` |
+| 6 | `05_descriptives_and_figures.R` | Table 2, figures, news-type distribution, device types | `analysis_data` (+ `comm_all` for the figure) |
+| 7 | `06_scraping_coverage.R` | Scraping retrieval by outlet type (appendix table) | database access (placeholders), `CLEANED` |
+| 8 | `07_text_statistics.R` | Collects the statistics quoted in the text | outputs of the steps above |
+
+Helpers: `helpers.R` (shared settings and functions), `rao_own.R` (Rao's quadratic entropy), `run_logged.R`
+(saves what a script prints to `output/log_<script>.txt`).
+
+```r
+source("revision_analysis/run_logged.R")
+run_logged("revision_analysis/00b_get_tracking_data.R")
+run_logged("revision_analysis/01_prepare_data.R")
+run_logged("revision_analysis/02_alt_diversity_measures.R")
+run_logged("revision_analysis/03_main_models.R")
+run_logged("revision_analysis/04_wave_and_robustness.R")
+run_logged("revision_analysis/05_descriptives_and_figures.R")
+run_logged("revision_analysis/06_scraping_coverage.R")
+run_logged("revision_analysis/07_text_statistics.R")
+```
+Packages: dplyr, tidyr, tibble, splines, ggplot2, sandwich, lmtest, data.table, DBI, RPostgres, SYNCSA (only for the optional check
+of the own Rao implementation).
 
 ## Important correction: which items make up internal efficacy
 `poleffic1` is an **external** efficacy item ("how much does the political system give people like
@@ -20,30 +52,10 @@ A visit now counts if it lasted at least **3 active seconds** (original analysis
 downloads the visits with this threshold (no minimum number of visits: `comm_all` holds everyone with at least one visit; script 01 applies the main rule of more than 30) (server access and file paths are placeholders to fill in; the password is
 read from an environment variable), builds `comm` and `traits_mat`, tags `comm` with the threshold and saves them
 outside the repository. `01_prepare_data.R` stops if `comm` does not carry the 3-second tag, so old 2-second objects
-cannot be reused by mistake. Order of the run: `00b` -> `01` -> `02` -> `03` -> `04`
-(`rm(list = ls())` first, then keep only what 01 needs: `total_tracking_activity_0_total_june2025`, `mapping_consolidated`).
+cannot be reused by mistake. Before step 2, start from a clean session (`rm(list = ls())`) and keep only what 01 needs:
+`total_tracking_activity_0_total_june2025` and `mapping_consolidated`.
 `unique_days` comes from `total_tracking_activity_0_total_june2025`; check whether that file was built with the
 2-second filter (see the comment in 00b).
-
-## How to run
-1. Re-import the survey with `00_import_clean_survey.R` (needs your `con_survey` and
-   `SQL_query_function`) and save `survey_data_v2.Rds` outside the repository.
-2. Run the existing pipeline (`Full_pipeline_diversity_github.R`) **only up to the Rao scores**
-   (about line 102), so that `rao_scores_df`, `total_tracking_activity_0_total_june2025`, `comm` and
-   `traits_mat` exist in the session (and `mapping_consolidated`, or the file `mapping_consolidated.rds`).
-   The survey part of the old pipeline is no longer used.
-3. `01_prepare_data.R` then reads `survey_data_v2.Rds` (set `SURVEY_V2 <- "path/to/survey_data_v2.Rds"`
-   first if it is not in the working directory), joins survey, tracking and Rao data into `full_data_sample`,
-   and builds `analysis_data`. Then, from the repository root:
-
-```r
-source("revision_analysis/01_prepare_data.R")
-source("revision_analysis/02_alt_diversity_measures.R")
-source("revision_analysis/03_main_models.R")
-source("revision_analysis/04_wave_and_robustness.R")
-```
-Outputs (tables and figures) go to `revision_analysis/output/` and are git-ignored.
-Packages: dplyr, splines, ggplot2, sandwich, lmtest, SYNCSA.
 
 ## What changed and why
 | Reviewer comment | Change |
