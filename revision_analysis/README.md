@@ -22,6 +22,7 @@ Run from the repository root. Each script lists what it needs in its first lines
 | 6 | `05_descriptives_and_figures.R` | Table 2, figures, news-type distribution, device types | `analysis_data` (+ `comm_all` for the figure) |
 | 7 | `06_scraping_coverage.R` | Scraping retrieval by outlet type (appendix table) | database access (placeholders), `CLEANED` |
 | 8 | `07_text_statistics.R` | Collects the statistics quoted in the text | outputs of the steps above |
+| 9 | `08_export_replication_table.R` | Builds the replication table (below) from the full pipeline | steps 0 to 2 (`comm_all`, `traits_mat`, ...), `REPLICATION_SALT`, `REPLICATION_OUT` |
 
 Helpers: `helpers.R` (shared settings and functions), `rao_own.R` (Rao's quadratic entropy), `run_logged.R`
 (saves what a script prints to `output/log_<script>.txt`).
@@ -39,6 +40,21 @@ run_logged("revision_analysis/07_text_statistics.R")
 ```
 Packages: dplyr, tidyr, tibble, splines, ggplot2, sandwich, lmtest, data.table, DBI, RPostgres, SYNCSA (only for the optional check
 of the own Rao implementation).
+
+## Replication materials: one table, scripts 03 to 05
+Scripts `03`, `04` and `05` read **only one file**, the replication table (`replication_data.csv`, one row per
+participant, columns listed in `replication_data_dictionary.csv`). It is a reduced version of `analysis_data` that holds
+only the variables used in the models, no raw survey items, no dates or birth year, and **one hashed id** instead of the
+original ids. It contains every participant with at least one qualifying visit and complete data; the main analysis keeps
+those with more than 30 visits (`n_visits > 30`) and the minimum-visits analysis uses the rest. Standardised variables
+are computed inside the scripts (`load_replication_data()` in `helpers.R`), within each sample.
+
+* Authors: run `08_export_replication_table.R` after steps 0 to 2 (set `REPLICATION_SALT`, keep it private, and
+  `REPLICATION_OUT`, a path outside the repository). The table is **not** committed (`.gitignore`).
+* Replication: put `replication_data.csv` anywhere and set `REPLICATION_DATA` to its path, then run `03`, `04` and `05` from
+  the repository root. Packages: dplyr, splines, ggplot2, sandwich, lmtest.
+* Needs the raw data, so not part of the table-only replication: `00` to `02`, `06`, `07`, and Figure 4 and the device shares in `05`
+  (they are skipped automatically).
 
 ## Important correction: which items make up internal efficacy
 `poleffic1` is an **external** efficacy item ("how much does the political system give people like

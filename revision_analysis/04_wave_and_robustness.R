@@ -1,6 +1,6 @@
 # 04_wave_and_robustness.R -------------------------------------------------
-# Robustness analyses. Run 01 and 02 first (03 is independent but gives the
-# primary results these are compared against).
+# Robustness analyses. Input: the replication table only (see helpers.R, load_replication_data()).
+# 03 is independent but gives the primary results these are compared against.
 #   A. Survey wave (comment 9): a wave dummy is included in ALL models below
 #      (efficacy is treated as stable over time, so there are no wave-specific
 #      models, no diversity x wave interaction and no timing-based subsetting)
@@ -10,20 +10,7 @@
 #   E. Minimum number of qualifying visits for a participant (main analysis: more than 30)
 
 source(file.path(if (exists("RA_DIR")) RA_DIR else "revision_analysis", "helpers.R"))
-stopifnot(exists("analysis_data"))
-# The extra-controls and alternative-measure analyses need columns made by 02_alt_diversity_measures.R
-# (log_visits_z, shannon_z, outlets_z, rao_type_z, rao_ideol_z). Run it here if they are missing.
-alt_cols <- c("log_visits_z", "shannon_z", "outlets_z", "rao_type_z", "rao_ideol_z")
-if (!all(alt_cols %in% names(analysis_data))) {
-  if (exists("comm") && exists("traits_mat")) {
-    message("Columns from 02_alt_diversity_measures.R are missing: running that script first.")
-    source(file.path(if (exists("RA_DIR")) RA_DIR else "revision_analysis", "02_alt_diversity_measures.R"))
-  } else {
-    stop("analysis_data lacks ", paste(setdiff(alt_cols, names(analysis_data)), collapse = ", "),
-         ". Make `comm` and `traits_mat` available and run 02_alt_diversity_measures.R first.")
-  }
-}
-d <- analysis_data
+d <- load_replication_data()   # the only input: the replication table (main sample: more than 30 valid visits)
 sd_y <- sd(d$Internal)
 BASE_NO_WAVE <- "age_z + gender + edu_z + log_unique_days + offline_z + offline_missing"
 BASE <- paste(BASE_NO_WAVE, "+ wave")      # wave dummy (W4 vs W1) in every model
@@ -115,29 +102,21 @@ write.csv(coverage_coefs, file.path(OUT_DIR, "coverage_models_coefficients.csv")
 write.csv(coverage_fit,   file.path(OUT_DIR, "coverage_models_fit.csv"),          row.names = FALSE)
 
 # ---- E. Minimum number of qualifying visits (main analysis: more than 30) ---------------
-# Re-runs script 01 (in a separate environment, so the session objects are not changed) for other
-# minimums and fits the main linear model. Needs comm_all (made by 00b_get_tracking_data.R).
-# Participants need MORE than the stated number of visits; "0" = at least one visit.
-if (exists("comm_all")) {
-  grid <- data.frame(min_views = c(0, 10, 30),
-                     rule = c("at least 1 visit", "more than 10 visits", "more than 30 visits (main)"))
-  min_res <- bind_rows(lapply(seq_len(nrow(grid)), function(i) {
-    env <- new.env(parent = globalenv())
-    env$comm_all <- comm_all; env$MIN_VIEWS_MAIN <- grid$min_views[i]; env$RA_DIR <- RA_DIR
-    invisible(utils::capture.output(suppressMessages(suppressWarnings(
-      source(file.path(RA_DIR, "01_prepare_data.R"), local = env)))))
-    dd <- env$analysis_data
-    m <- lm(mk("rao_z"), dd)
-    sd_rao <- sd(dd$FunRao)                       # rao_z is standardised within each sample, so the SD differs
-    ft <- focal_term(m, "rao_z", "Rao (per SD)")
-    cbind(rule = grid$rule[i], n_tracked = nrow(env$comm), mean_rao = mean(dd$FunRao), sd_rao = sd_rao,
-          ft[, c("n", "estimate", "lwr", "upr", "p")],
-          # same estimate in raw Rao units (per 0.1 points of Rao), comparable across the three samples
-          est_per_0.1_rao = ft$estimate * 0.1 / sd_rao,
-          lwr_per_0.1_rao = ft$lwr * 0.1 / sd_rao, upr_per_0.1_rao = ft$upr * 0.1 / sd_rao)
-  }))
-  print(min_res, digits = 3)
-  write.csv(min_res, file.path(OUT_DIR, "min_visits_sensitivity.csv"), row.names = FALSE)
-} else {
-  message("Skipping E: comm_all is not in the session (run 00b_get_tracking_data.R).")
-}
+# The replication table holds every participant with at least one qualifying visit and complete data.
+# Participants need MORE than the stated number of visits; "0" = at least one visit. Standardised variables are
+# re-standardised within each sample, as when the analysis sample is rebuilt from scratch.
+grid <- data.frame(min_views = c(0, 10, 30),
+                   rule = c("at least 1 visit", "more than 10 visits", "more than 30 visits (main)"))
+min_res <- bind_rows(lapply(seq_len(nrow(grid)), function(i) {
+  dd <- load_replication_data(min_visits = grid$min_views[i])
+  m <- lm(mk("rao_z"), dd)
+  sd_rao <- sd(dd$FunRao)                       # rao_z is standardised within each sample, so the SD differs
+  ft <- focal_term(m, "rao_z", "Rao (per SD)")
+  cbind(rule = grid$rule[i], mean_rao = mean(dd$FunRao), sd_rao = sd_rao,
+        ft[, c("n", "estimate", "lwr", "upr", "p")],
+        # same estimate in raw Rao units (per 0.1 points of Rao), comparable across the three samples
+        est_per_0.1_rao = ft$estimate * 0.1 / sd_rao,
+        lwr_per_0.1_rao = ft$lwr * 0.1 / sd_rao, upr_per_0.1_rao = ft$upr * 0.1 / sd_rao)
+}))
+print(min_res, digits = 3)
+write.csv(min_res, file.path(OUT_DIR, "min_visits_sensitivity.csv"), row.names = FALSE)
