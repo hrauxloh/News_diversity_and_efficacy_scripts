@@ -93,16 +93,27 @@ curves <- bind_rows(lapply(names(fits)[-1], function(nm) {
 }))
 write.csv(curves, file.path(OUT_DIR, "fitted_curves.csv"), row.names = FALSE)
 
-p <- ggplot(curves, aes(pct, fit, colour = model, fill = model)) +
-  geom_ribbon(data = subset(curves, model == "M3_spline"), aes(ymin = lwr, ymax = upr),
-              alpha = .15, colour = NA) +
-  geom_line(linewidth = 1) +
+# Linear model = main line (dark, with its 95% band); quadratic and spline are drawn faded for comparison.
+curves$model_lab <- factor(curves$model,
+                           levels = c("M1_linear", "M2_quadratic", "M3_spline"),
+                           labels = c("Linear (main model)", "Quadratic", "Spline (4 df)"))
+lin <- subset(curves, model == "M1_linear")
+oth <- subset(curves, model != "M1_linear")
+cols <- c("Linear (main model)" = "#08306B", "Quadratic" = "#9ECAE1", "Spline (4 df)" = "#FDAE6B")
+lwd  <- c("Linear (main model)" = 1.6,       "Quadratic" = 0.8,       "Spline (4 df)" = 0.8)
+p <- ggplot(curves, aes(pct, fit, colour = model_lab)) +
+  geom_ribbon(data = lin, aes(ymin = lwr, ymax = upr), fill = "#08306B", alpha = .15, colour = NA) +
+  geom_line(data = oth, aes(linewidth = model_lab), alpha = .65) +
+  geom_line(data = lin, aes(linewidth = model_lab)) +
   geom_rug(data = d, aes(x = 100 * ecdf(rao_z)(rao_z)), inherit.aes = FALSE,
            sides = "b", alpha = .15) +
+  scale_colour_manual(values = cols, name = NULL) +
+  scale_linewidth_manual(values = lwd, guide = "none") +
   labs(x = "Percentile of news-diet diversity (Rao)",
        y = "Predicted internal efficacy (0-20)",
-       caption = "Controls held at their means / modal category. Band = 95% CI (HC3) for the spline.") +
-  theme_minimal()
+       caption = paste0("Controls held at their means / modal category. Band = 95% CI (HC3) for the linear model. ",
+                        "Quadratic and spline shown for comparison; neither fits significantly better.")) +
+  theme_minimal() + theme(legend.position = "bottom")
 ggsave(file.path(OUT_DIR, "fitted_curves.png"), p, width = 8, height = 5, dpi = 300)
 
 # --- Pre-specified contrasts (estimand) -----------------------------------
