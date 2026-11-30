@@ -72,6 +72,16 @@ count_at <- function(sec) {
 n2 <- count_at(2); n3 <- count_at(3)
 message("Visits with >= 2 s: ", n2, "; with >= 3 s: ", n3, " (", round(100 * (1 - n3 / n2), 1), "% removed)")
 stopifnot(abs(n3 - nrow(tracking_data_0)) < 0.5, min(tracking_data_0$active_seconds) >= MIN_ACTIVE_SECONDS)
+
+# ---- Which device types did each participant supply tracking data for? ----------------------
+# One row per participant x device type ("mode") over ALL tracked visits (not only news visits of >= 2 s),
+# used by 05_descriptives_and_figures.R for the share of desktop-only / mobile-only / both. Participant level,
+# so it is saved outside the repository like the other tracking objects.
+device_modes <- tryCatch({
+  dm <- dbGetQuery(con_tracking, "SELECT DISTINCT v.panelist_id AS psid_tracking, v.mode FROM views_new v")
+  dm$psid_tracking <- as.character(dm$psid_tracking)
+  dm
+}, error = function(e) { message("Could not query device types (", conditionMessage(e), "); skipping."); NULL })
 dbDisconnect(con_tracking)
 
 # ---- Participant x outlet matrix and traits (as in the original pipeline) -----------
@@ -91,6 +101,7 @@ saveRDS(tracking_data_0, file.path(TRACKING_OUT_DIR, "tracking_data_0_3s.rds"))
 saveRDS(comm_all,        file.path(TRACKING_OUT_DIR, "comm_all_3s.rds"))
 saveRDS(traits_mat,      file.path(TRACKING_OUT_DIR, "traits_mat.rds"))
 saveRDS(domain_attributes, file.path(TRACKING_OUT_DIR, "domain_attributes.rds"))
+if (!is.null(device_modes)) saveRDS(device_modes, file.path(TRACKING_OUT_DIR, "device_modes.rds"))
 message("Saved to ", TRACKING_OUT_DIR)
 
 # NOTE: `unique_days` (days with tracked activity) is read from total_tracking_activity_0_total_june2025 in
